@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Shield, Settings, Zap, Info, Wand2, Eye } from "lucide-react"
+import { Shield, Settings, Zap, AlignLeft, Bot, Activity } from "lucide-react"
 import "~style.css"
 
 function IndexPopup() {
@@ -8,101 +8,115 @@ function IndexPopup() {
   const [detectorScore, setDetectorScore] = useState<number | null>(null)
 
   return (
-    <div className="w-[400px] p-4 bg-slate-900 text-slate-100 font-sans">
-      <header className="flex items-center justify-between mb-6 border-b border-slate-700 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="bg-indigo-600 p-2 rounded-lg">
-            <Wand2 className="w-5 h-5 text-white" />
+    <div className="w-[360px] bg-[#0a0a0a] text-neutral-100 font-sans antialiased selection:bg-neutral-800 selection:text-white">
+      {/* Header */}
+      <header className="flex items-center justify-between px-5 py-4 border-b border-neutral-800/60 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-10">
+        <div className="flex items-center gap-2.5">
+          <div className="bg-white p-1.5 rounded-md shadow-sm">
+            <Bot className="w-4 h-4 text-black stroke-[2.5]" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight">AI Humanizer</h1>
+          <h1 className="text-[15px] font-semibold tracking-tight text-white">Humanizer</h1>
         </div>
-        <button className="text-slate-400 hover:text-white transition-colors">
-          <Settings className="w-5 h-5" />
+        <button className="text-neutral-500 hover:text-white hover:bg-neutral-800/50 p-1.5 rounded-md transition-all">
+          <Settings className="w-4 h-4" />
         </button>
       </header>
 
-      <div className="space-y-6">
-        {/* Main Controls */}
-        <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" />
-              <span className="font-semibold">Processing Mode</span>
-            </div>
+      <main className="p-5 space-y-6">
+        {/* Engine Mode */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5" /> Engine
+            </label>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex p-1 bg-neutral-900 border border-neutral-800/60 rounded-lg">
             <button
               onClick={() => setMode("web")}
-              className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 px-3 rounded-md text-sm font-medium transition-all duration-200 ${
                 mode === "web"
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-900/20"
-                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                  ? "bg-white text-black shadow-sm"
+                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
               }`}>
-              Web LLM (Free)
+              Web LLM
             </button>
             <button
               onClick={() => setMode("native")}
-              className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 px-3 rounded-md text-sm font-medium transition-all duration-200 ${
                 mode === "native"
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-900/20"
-                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                  ? "bg-white text-black shadow-sm"
+                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
               }`}>
-              Native Backend
+              Native API
             </button>
           </div>
-        </div>
+          <p className="text-[11px] text-neutral-500 leading-relaxed px-1">
+            {mode === "web" 
+              ? "Uses the current browser tab to rewrite text (Free). Select text and click the injected button."
+              : "Uses the custom backend API with the adversarial evaluation loop."}
+          </p>
+        </section>
 
         {/* 10k Strategy */}
-        <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-emerald-400" />
-              <span className="font-semibold">10k Word Strategy</span>
-            </div>
-            <Info className="w-3.5 h-3.5 text-slate-500 cursor-help" />
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+              <AlignLeft className="w-3.5 h-3.5" /> Strategy
+            </label>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex p-1 bg-neutral-900 border border-neutral-800/60 rounded-lg">
             <button
               onClick={() => setStrategy("single")}
-              className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 px-3 rounded-md text-sm font-medium transition-all duration-200 ${
                 strategy === "single"
-                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20"
-                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                  ? "bg-white text-black shadow-sm"
+                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
               }`}>
-              Single Prompt
+              Single
             </button>
             <button
               onClick={() => setStrategy("chunked")}
-              className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 px-3 rounded-md text-sm font-medium transition-all duration-200 ${
                 strategy === "chunked"
-                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20"
-                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                  ? "bg-white text-black shadow-sm"
+                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
               }`}>
-              Chunked (Overlap)
+              Chunked
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* Detector Score Placeholder */}
-        <div className="bg-indigo-900/20 p-4 rounded-xl border border-indigo-500/30">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 text-indigo-300">
-              <Eye className="w-4 h-4" />
-              <span className="text-sm font-medium uppercase tracking-wider">AI Detection</span>
+        {/* Detector Output */}
+        <section className="pt-2 border-t border-neutral-800/60">
+          <div className="bg-neutral-900/50 border border-neutral-800 rounded-xl p-4 flex flex-col items-center justify-center space-y-1 relative overflow-hidden group">
+            {/* Subtle gradient glow */}
+            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            <div className="flex items-center gap-2 text-neutral-500 mb-1 z-10">
+              <Activity className="w-4 h-4" />
+              <span className="text-xs font-medium uppercase tracking-widest">Detector</span>
             </div>
-            <span className="text-xs text-indigo-400 font-mono">Ready to scan</span>
+            
+            <div className="flex items-baseline gap-1 z-10">
+              <span className="text-4xl font-light tracking-tighter text-white">
+                {detectorScore !== null ? detectorScore : "--"}
+              </span>
+              <span className="text-sm font-medium text-neutral-400">%</span>
+            </div>
+            
+            <span className="text-[10px] text-neutral-500 uppercase tracking-widest mt-2 z-10">
+              Human Likelihood
+            </span>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-indigo-200">--</span>
-            <span className="text-indigo-400 text-sm font-medium">% Human Likelihood</span>
-          </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
-      <footer className="mt-6 text-center">
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
-          Proactive Humanization Engine v1.0
-        </p>
+      {/* Footer */}
+      <footer className="px-5 py-3 bg-[#0a0a0a] border-t border-neutral-800/60 flex justify-between items-center text-[10px] text-neutral-600 font-medium">
+        <span>v1.0.0</span>
+        <span className="flex items-center gap-1">
+          <Shield className="w-3 h-3" /> Secure Engine
+        </span>
       </footer>
     </div>
   )

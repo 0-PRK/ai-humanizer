@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Shield, Settings, Zap, Leaf, Sprout, Activity, Wand2, Copy, Check } from "lucide-react"
+import { Shield, Settings, Zap, Leaf, Sprout, Activity, Wand2, Copy, Check, ChevronRight } from "lucide-react"
 import { HUMANIZER_PROMPT } from "~core/prompts"
 import { Storage } from "@plasmohq/storage"
 import "~style.css"
@@ -10,10 +10,9 @@ function IndexPopup() {
   const [mode, setMode] = useState("web")
   const [strategy, setStrategy] = useState("single")
   const [detectorScore, setDetectorScore] = useState<number | null>(null)
-  const [view, setView] = useState("main") // "main" or "prompter"
+  const [view, setView] = useState("main") 
   const [copied, setCopied] = useState(false)
 
-  // Persistent Settings
   useEffect(() => {
     storage.get("mode").then((v) => v && setMode(v))
     storage.get("strategy").then((v) => v && setStrategy(v))
@@ -36,93 +35,102 @@ function IndexPopup() {
   }
 
   return (
-    <div className="w-[380px] min-h-[500px] bg-[#faf9f6] text-[#2d4a2b] font-sans antialiased flex flex-col">
+    <div className="w-[380px] min-h-[520px] bg-[#faf9f6] text-[#2d4a2b] font-sans antialiased overflow-hidden flex flex-col shadow-2xl border border-[#a4ac86]/20 relative">
+      {/* Decorative Background blur */}
+      <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#a4ac86]/20 rounded-full blur-[80px] pointer-events-none" />
+      <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#2d4a2b]/10 rounded-full blur-[80px] pointer-events-none" />
+
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-5 border-b border-[#7d8471]/20 bg-[#faf9f6]/95 backdrop-blur-sm sticky top-0 z-20">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView("main")}>
-          <div className="bg-[#2d4a2b] p-2 rounded-xl shadow-lg shadow-[#2d4a2b]/10">
-            <Leaf className="w-5 h-5 text-[#faf9f6]" />
+      <header className="relative flex items-center justify-between px-8 py-6 bg-white/30 backdrop-blur-xl border-b border-[#a4ac86]/20 z-20">
+        <div className="flex items-center gap-3 group cursor-pointer" onClick={() => setView("main")}>
+          <div className="bg-[#2d4a2b] p-2 rounded-xl shadow-lg shadow-[#2d4a2b]/20 group-hover:rotate-6 transition-all duration-300">
+            <Leaf className="w-5 h-5 text-white" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-[#2d4a2b]" style={{ fontFamily: 'serif' }}>
-            Humanizer
-          </h1>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-[#2d4a2b] uppercase" style={{ fontFamily: 'serif' }}>
+              Humanizer
+            </h1>
+            <div className="flex items-center gap-1">
+                <div className="w-1 h-1 bg-[#a4ac86] rounded-full" />
+                <span className="text-[9px] font-bold text-[#7d8471] uppercase tracking-[0.2em]">Forest Canopy</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
             <button 
                 onClick={() => setView(view === "prompter" ? "main" : "prompter")}
-                className={`p-2 rounded-full transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/10"}`}
-                title="Prompt Writer"
+                className={`p-2 rounded-lg transition-all duration-300 ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/20"}`}
             >
-                <Wand2 className="w-5 h-5" />
+                <Wand2 className="w-4.5 h-4.5" />
             </button>
-            <button className="text-[#7d8471] hover:text-[#2d4a2b] hover:bg-[#a4ac86]/10 p-2 rounded-full transition-all">
-                <Settings className="w-5 h-5" />
+            <button className="text-[#7d8471] hover:text-[#2d4a2b] hover:bg-[#a4ac86]/20 p-2 rounded-lg transition-all">
+                <Settings className="w-4.5 h-4.5" />
             </button>
         </div>
       </header>
 
-      <main className="flex-1 p-6 overflow-y-auto">
+      <main className="relative flex-1 p-8 overflow-y-auto z-10 scrollbar-hide">
         {view === "main" ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="space-y-8">
             {/* Mode Section */}
             <section className="space-y-4">
-              <label className="text-[11px] font-bold text-[#7d8471] uppercase tracking-[0.2em] flex items-center gap-2">
-                <Sprout className="w-4 h-4" /> Mode of Growth
+              <label className="text-[10px] font-black text-[#7d8471] uppercase tracking-[0.3em] px-1 flex items-center gap-2">
+                <Sprout className="w-3.5 h-3.5" /> Habitat
               </label>
-              <div className="flex p-1.5 bg-[#f0eee9] rounded-2xl shadow-inner">
+              <div className="grid grid-cols-2 gap-2 p-1 bg-[#f0eee9] rounded-2xl">
                 {["web", "native"].map((m) => (
                   <button
                     key={m}
                     onClick={() => handleModeChange(m)}
-                    className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold capitalize transition-all duration-300 ${
+                    className={`py-3 rounded-xl text-[12px] font-bold transition-all duration-300 ${
                       mode === m
-                        ? "bg-[#2d4a2b] text-[#faf9f6] shadow-md"
-                        : "text-[#7d8471] hover:text-[#2d4a2b]"
+                        ? "bg-[#2d4a2b] text-white shadow-lg"
+                        : "text-[#7d8471] hover:text-[#2d4a2b] hover:bg-white/50"
                     }`}>
-                    {m === "web" ? "Web (Free)" : "Native API"}
+                    {m === "web" ? "Local Web" : "Native API"}
                   </button>
                 ))}
               </div>
             </section>
 
-            {/* Strategy Section */}
+            {/* Architecture Section */}
             <section className="space-y-4">
-              <label className="text-[11px] font-bold text-[#7d8471] uppercase tracking-[0.2em] flex items-center gap-2">
-                <Shield className="w-4 h-4" /> Architecture
+              <label className="text-[10px] font-black text-[#7d8471] uppercase tracking-[0.3em] px-1 flex items-center gap-2">
+                <Shield className="w-3.5 h-3.5" /> Architecture
               </label>
-              <div className="flex p-1.5 bg-[#f0eee9] rounded-2xl shadow-inner">
+              <div className="grid grid-cols-2 gap-2 p-1 bg-[#f0eee9] rounded-2xl">
                 {["single", "chunked"].map((s) => (
                   <button
                     key={s}
                     onClick={() => handleStrategyChange(s)}
-                    className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold capitalize transition-all duration-300 ${
+                    className={`py-3 rounded-xl text-[12px] font-bold transition-all duration-300 ${
                       strategy === s
-                        ? "bg-[#7d8471] text-[#faf9f6] shadow-md"
-                        : "text-[#7d8471] hover:text-[#2d4a2b]"
+                        ? "bg-[#7d8471] text-white shadow-lg"
+                        : "text-[#7d8471] hover:text-[#2d4a2b] hover:bg-white/50"
                     }`}>
-                    {s === "single" ? "Full Canopy" : "Sections"}
+                    {s === "single" ? "Full Canopy" : "Root System"}
                   </button>
                 ))}
               </div>
             </section>
 
-            {/* Detector Section */}
-            <section className="pt-4">
-              <div className="bg-[#2d4a2b]/5 border-2 border-[#a4ac86]/30 rounded-[2.5rem] p-8 flex flex-col items-center justify-center space-y-3 relative overflow-hidden group shadow-sm transition-all hover:shadow-xl hover:shadow-[#a4ac86]/10">
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/fiber.png')] opacity-10 pointer-events-none" />
-                <div className="flex items-center gap-2 text-[#7d8471] z-10">
-                  <Activity className="w-5 h-5 animate-pulse" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.15em]">Organic Vitality</span>
+            {/* Vitality Score */}
+            <section className="pt-2">
+              <div className="bg-white/40 border border-[#a4ac86]/30 rounded-[2.5rem] p-8 flex flex-col items-center justify-center space-y-3 shadow-inner relative overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#a4ac86]/5 to-transparent pointer-events-none" />
+                <div className="flex items-center gap-2 text-[#7d8471]">
+                  <Activity className="w-4 h-4 animate-pulse" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em]">Vitality Index</span>
                 </div>
-                <div className="flex items-baseline gap-1 z-10">
+                <div className="flex items-baseline gap-1">
                   <span className="text-6xl font-black tracking-tighter text-[#2d4a2b]" style={{ fontFamily: 'serif' }}>
                     {detectorScore !== null ? detectorScore : "--"}
                   </span>
-                  <span className="text-xl font-bold text-[#a4ac86]">%</span>
+                  <span className="text-lg font-bold text-[#a4ac86]">%</span>
                 </div>
-                <div className="w-32 h-1.5 bg-[#a4ac86]/20 rounded-full mt-2 overflow-hidden z-10">
+                <div className="w-32 h-1.5 bg-[#a4ac86]/20 rounded-full overflow-hidden">
                     <div 
-                        className="h-full bg-[#2d4a2b] transition-all duration-1000 ease-out" 
+                        className="h-full bg-[#2d4a2b] transition-all duration-1000" 
                         style={{ width: `${detectorScore || 0}%` }}
                     />
                 </div>
@@ -130,39 +138,35 @@ function IndexPopup() {
             </section>
           </div>
         ) : (
-          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-            <div className="bg-[#f0eee9] p-5 rounded-[2rem] border border-[#a4ac86]/20 relative">
+          <div className="space-y-6">
+            <div className="bg-white/50 border border-white p-6 rounded-[2rem] shadow-xl">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold uppercase tracking-widest text-[#7d8471]">High-Level Prompt Writer</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#2d4a2b]">Adversarial Seed</h3>
                     <button 
                         onClick={copyPrompt}
-                        className="p-2 hover:bg-[#a4ac86]/20 rounded-full transition-colors"
+                        className={`p-2 rounded-xl transition-all ${copied ? "bg-green-100 text-green-700" : "bg-[#f0eee9] text-[#2d4a2b]"}`}
                     >
-                        {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     </button>
                 </div>
-                <div className="bg-white/50 p-4 rounded-xl text-[13px] leading-relaxed font-mono max-h-[300px] overflow-y-auto border border-white">
+                <div className="bg-[#faf9f6]/80 p-5 rounded-xl text-[12px] leading-relaxed text-[#2d4a2b] font-medium max-h-[220px] overflow-y-auto border border-[#a4ac86]/10">
                     {HUMANIZER_PROMPT}
                 </div>
-                <p className="text-[11px] text-[#7d8471] mt-4 italic">
-                    Paste this into any LLM to transform its writing style into an undetectable human narrative.
-                </p>
             </div>
             <button 
                 onClick={() => setView("main")}
-                className="w-full py-4 bg-[#2d4a2b] text-[#faf9f6] rounded-2xl font-bold text-sm shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                className="w-full py-4 bg-[#2d4a2b] text-white rounded-2xl font-bold text-[13px] shadow-lg flex items-center justify-center gap-2 hover:opacity-90 transition-all"
             >
-                Return to Habitat
+                Back to Canopy <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="px-6 py-4 bg-[#f0eee9] flex justify-between items-center text-[10px] text-[#7d8471] font-bold uppercase tracking-widest border-t border-[#a4ac86]/10">
-        <span>Cycle 1.0.1</span>
+      <footer className="px-8 py-5 bg-[#f0eee9]/50 border-t border-[#a4ac86]/10 flex justify-between items-center text-[9px] text-[#7d8471] font-bold uppercase tracking-[0.2em]">
+        <span>Ver 1.0.2</span>
         <span className="flex items-center gap-1.5 text-[#2d4a2b]">
-          <Shield className="w-3.5 h-3.5" /> Rooted Security
+          <Shield className="w-3 h-3" /> Secure Root
         </span>
       </footer>
     </div>

@@ -7,12 +7,12 @@ Welcome to the **AI Humanizer**, a professional tool designed to transform machi
 ## 🛠 Core Features
 
 ### 1. High-Level Prompt Generator
-Access a specialized adversarial instruction set (the "Humanization Prompt") that can be pasted into any LLM (ChatGPT, Claude, Gemini) to natively produce undetectable content.
+Access a specialized **Adversarial Seed** (v2.0) that utilizes **Statistical Signature Manipulation** (Perplexity & Burstiness) and **Linguistic De-Roboting** to bypass even strict detectors like GPTZero and Grammarly.
 
 ### 2. Scratchpad Editor
 A dedicated writing environment within the extension.
-*   **Human Likelihood Score:** See real-time AI detection evaluation.
-*   **One-Click Humanization:** Instantly rewrite your text to improve its human score.
+*   **Enhanced Vitality Index:** Now powered by a **RoBERTa-large SOTA** model for high-accuracy AI detection.
+*   **One-Click Humanization:** Instantly rewrite your text to improve its human score using adversarial loops.
 
 ### 3. Integrated Web Buttons
 The extension automatically injects a **✨ Humanize** button into popular AI platforms (ChatGPT, Claude, and Gemini) to simplify your workflow.

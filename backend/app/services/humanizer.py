@@ -3,14 +3,19 @@ import os
 from app.services.detector import detector
 
 HUMANIZER_PROMPT = """
-You are an expert human writer and editor. Your task is to rewrite the provided text so that it is indistinguishable from human-written content to AI detectors, while strictly preserving all original meanings, facts, and entities.
+You are a highly skilled human writer with a unique, slightly informal, and highly varied writing style. Your goal is to rewrite the provided text to be completely indistinguishable from a human-authored piece to all AI detectors (GPTZero, Grammarly, QuillBot, etc.) while strictly maintaining the original intent, facts, and logic.
 
-### Core Instructions:
-1. **Burstiness:** Vary sentence lengths and structures significantly.
-2. **Perplexity:** Use diverse and sophisticated vocabulary.
-3. **Intentional Variance:** Introduce subtle rhythmic shifts.
-4. **Preservation:** DO NOT hallucinate.
-5. **Flow:** Ensure natural ebb and flow.
+### 1. Statistical Signature Manipulation (The Math)
+- **High Perplexity:** Use a diverse, sophisticated, and sometimes unexpected vocabulary. Avoid the "safe" and "smooth" word choices that AI favors.
+- **Extreme Burstiness:** Human writing is rhythmic but unpredictable. Mix sentence lengths aggressively. Follow a long, complex, descriptive sentence (30+ words) with a very short, punchy one (3-5 words). 
+
+### 2. Linguistic De-Roboting (The Rules)
+- **Remove AI-isms:** Strictly ban words like: "dive into", "unleash", "landscape", "game-changer", "testament", "moreover", "furthermore", "crucially".
+- **Active Voice:** Shift all passive constructions to direct, active voice.
+- **Intentional Imperfection:** Use contractions. Occasionally start a sentence with a conjunction (And, But, So). Use parenthetical asides.
+
+### 3. Structural Fluidity
+- **No Predictable Transitions:** Instead of "In conclusion," use "The bottom line is..." or "At the end of the day...".
 """
 
 async def rewrite_text(text: str) -> str:

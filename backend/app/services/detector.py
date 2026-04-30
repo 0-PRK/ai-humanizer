@@ -5,41 +5,57 @@ import os
 
 class AIDetector:
     def __init__(self, model_name=None):
-        # Default to a highly accurate model: SuperAnnotate/ai-detector-roberta-large
-        # This model is specifically trained for SOTA AI detection
+        # desklib/ai-text-detector-v1.01 is highly accurate, non-gated, and ranks top in benchmarks.
+        # It handles adversarial humanized text much better than standard Roberta.
         if model_name is None:
-            model_name = os.getenv("DETECTOR_MODEL", "SuperAnnotate/ai-detector-roberta-large")
+            model_name = os.getenv("DETECTOR_MODEL", "desklib/ai-text-detector-v1.01")
             
         print(f"Loading AI Detector model: {model_name}...")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
+        
+        # Use token if provided in .env for gated models, but desklib is public.
+        token = os.getenv("HF_TOKEN")
+        
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name, token=token)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_name, token=token)
         self.model.eval()
+        
         if torch.cuda.is_available():
             self.model.to("cuda")
             self.device = "cuda"
         else:
             self.device = "cpu"
-        print("Model loaded successfully.")
+            
+        print(f"Model loaded successfully on {self.device}.")
 
     def detect(self, text: str):
-        # Truncate and split into 512-token chunks if text is long for more accurate scoring
+        # Truncate to 512 tokens (standard for BERT/DeBERTa)
         inputs = self.tokenizer(text, return_tensors="pt", truncation=True, max_length=512).to(self.device)
         
         with torch.no_grad():
             outputs = self.model(**inputs)
-            # SuperAnnotate usually has: 0 = Human, 1 = AI
             probs = F.softmax(outputs.logits, dim=-1)
             
-            human_prob = probs[0][0].item()
-            ai_prob = probs[0][1].item()
+            # Map labels dynamically based on model config
+            # Standard mapping: 0=Human, 1=AI (but we verify)
+            label_map = self.model.config.id2label
+            scores = {}
+            for idx, label in label_map.items():
+                # Normalize label name to 'human' or 'ai'
+                clean_label = label.lower()
+                if 'human' in clean_label or 'student' in clean_label:
+                    scores['human_score'] = round(probs[0][idx].item() * 100, 2)
+                elif 'ai' in clean_label or 'generated' in clean_label or 'machine' in clean_label:
+                    scores['ai_score'] = round(probs[0][idx].item() * 100, 2)
             
-        # Refine score display: Humans care about "how sure" we are.
-        # If AI score is high, emphasize it.
+            # Fallback if mapping is weird
+            if 'human_score' not in scores:
+                scores['human_score'] = round(probs[0][0].item() * 100, 2)
+                scores['ai_score'] = round(probs[0][1].item() * 100, 2)
+            
         return {
-            "human_score": round(human_prob * 100, 2),
-            "ai_score": round(ai_prob * 100, 2),
-            "label": "Human" if human_prob > ai_prob else "AI",
-            "confidence": round(max(human_prob, ai_prob) * 100, 2)
+            **scores,
+            "label": "Human" if scores['human_score'] > scores['ai_score'] else "AI",
+            "confidence": round(max(probs[0]).item() * 100, 2)
         }
 
 detector = AIDetector()

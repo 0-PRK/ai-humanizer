@@ -63,8 +63,8 @@ function IndexPopup() {
             body: JSON.stringify({ 
                 text: gardenText,
                 strategy: strategy,
-                // Pass the specific prompt based on mode
-                custom_prompt: humanMode === "grammar" ? GRAMMAR_CHECK_HUMANIZER_PROMPT : HUMANIZER_PROMPT
+                custom_prompt: humanMode === "grammar" ? GRAMMAR_CHECK_HUMANIZER_PROMPT : HUMANIZER_PROMPT,
+                api_key: apiKey // Pass the API key set in Settings
             })
         })
         if (!response.ok) throw new Error("Humanizer Engine Error")

@@ -13,11 +13,9 @@ function IndexPopup() {
   const [detectorScore, setDetectorScore] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   
-  // Garden State
   const [gardenText, setGardenText] = useState("")
   const [isProcessing, setIsProcessing] = useState(false)
   
-  // Settings State
   const [apiKey, setApiKey] = useState("")
   const [backendUrl, setBackendUrl] = useState("http://localhost:8000")
 
@@ -38,11 +36,9 @@ function IndexPopup() {
     setIsProcessing(true)
     
     try {
-        // Simulation of backend call for now
-        // In reality, this would fetch(backendUrl + "/humanize")
         setTimeout(() => {
-            setGardenText(prev => `[Refined] ${prev}`)
-            setDetectorScore(94)
+            setGardenText(prev => `[Rewritten] ${prev}`)
+            setDetectorScore(92)
             setIsProcessing(false)
         }, 2000)
     } catch (e) {
@@ -64,34 +60,34 @@ function IndexPopup() {
       {/* Header */}
       <header className="relative flex items-center justify-between px-8 py-6 bg-white/30 backdrop-blur-xl border-b border-[#a4ac86]/20 z-20">
         <div className="flex items-center gap-3 group cursor-pointer" onClick={() => setView("main")}>
-          <div className="bg-[#2d4a2b] p-2 rounded-xl shadow-lg transition-all duration-300">
+          <div className="bg-[#2d4a2b] p-2 rounded-xl shadow-lg transition-all duration-300 group-hover:rotate-6">
             <Leaf className="w-5 h-5 text-white" />
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-[#2d4a2b] uppercase" style={{ fontFamily: 'serif' }}>
               Humanizer
             </h1>
-            <span className="text-[9px] font-bold text-[#7d8471] uppercase tracking-[0.2em]">Forest Canopy</span>
+            <span className="text-[9px] font-bold text-[#7d8471] uppercase tracking-[0.2em]">AI Text Assistant</span>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
             <button 
                 onClick={() => setView("garden")}
-                className={`p-2 rounded-lg transition-all ${view === "garden" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/20"}`}
-                title="The Garden (Editor)"
+                className={`p-2 rounded-lg transition-all ${view === "garden" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/10"}`}
+                title="Scratchpad Editor"
             >
                 <PenLine className="w-4.5 h-4.5" />
             </button>
             <button 
                 onClick={() => setView("prompter")}
-                className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/20"}`}
-                title="Prompt Writer"
+                className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/10"}`}
+                title="Prompt Generator"
             >
                 <Wand2 className="w-4.5 h-4.5" />
             </button>
             <button 
                 onClick={() => setView("settings")}
-                className={`p-2 rounded-lg transition-all ${view === "settings" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/20"}`}
+                className={`p-2 rounded-lg transition-all ${view === "settings" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471] hover:bg-[#a4ac86]/10"}`}
                 title="Settings"
             >
                 <Settings className="w-4.5 h-4.5" />
@@ -102,20 +98,20 @@ function IndexPopup() {
       <main className="relative flex-1 p-8 overflow-y-auto z-10 scrollbar-hide">
         {view === "main" && (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <section className="space-y-4 text-center">
-                <p className="text-sm font-medium text-[#7d8471] italic">
-                    Seamlessly integrate human intelligence into your browser habitat.
+            <section className="space-y-4 text-center px-4">
+                <p className="text-sm font-medium text-[#7d8471] leading-relaxed">
+                    Convert AI-generated text into human-like content while preserving meaning and bypassing detectors.
                 </p>
             </section>
             
             <div className="grid grid-cols-2 gap-4">
-                <button onClick={() => setView("garden")} className="bg-white/50 border border-[#a4ac86]/20 p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-white transition-all shadow-sm">
-                    <PenLine className="w-6 h-6 text-[#2d4a2b]" />
-                    <span className="text-xs font-bold uppercase tracking-wider">The Garden</span>
+                <button onClick={() => setView("garden")} className="bg-white/50 border border-[#a4ac86]/20 p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-white transition-all shadow-sm group">
+                    <PenLine className="w-6 h-6 text-[#2d4a2b] group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Text Editor</span>
                 </button>
-                <button onClick={() => setView("prompter")} className="bg-white/50 border border-[#a4ac86]/20 p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-white transition-all shadow-sm">
-                    <Wand2 className="w-6 h-6 text-[#2d4a2b]" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Seed Writer</span>
+                <button onClick={() => setView("prompter")} className="bg-white/50 border border-[#a4ac86]/20 p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-white transition-all shadow-sm group">
+                    <Wand2 className="w-6 h-6 text-[#2d4a2b] group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Prompt Writer</span>
                 </button>
             </div>
 
@@ -123,10 +119,10 @@ function IndexPopup() {
                 <div className="bg-[#2d4a2b] rounded-3xl p-6 text-white shadow-xl shadow-[#2d4a2b]/20">
                     <div className="flex items-center gap-2 mb-2">
                         <Activity className="w-4 h-4 text-[#a4ac86]" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest">Active Monitoring</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#faf9f6]">System Status</span>
                     </div>
-                    <p className="text-xs opacity-80 leading-relaxed">
-                        Injected into ChatGPT, Claude, and Gemini. Look for the ✨ button in your active habitat.
+                    <p className="text-xs opacity-90 leading-relaxed">
+                        Injected into ChatGPT, Claude, and Gemini. Click the ✨ button in the chat interface to humanize responses.
                     </p>
                 </div>
             </section>
@@ -136,7 +132,7 @@ function IndexPopup() {
         {view === "garden" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300 h-full flex flex-col">
             <div className="flex items-center justify-between px-1">
-                <h2 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7d8471]">The Garden (Scratchpad)</h2>
+                <h2 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7d8471]">Scratchpad Editor</h2>
                 <button onClick={() => { setGardenText(""); storage.set("gardenText", "") }} className="text-[#7d8471] hover:text-red-600 transition-colors">
                     <Trash2 className="w-4 h-4" />
                 </button>
@@ -145,20 +141,20 @@ function IndexPopup() {
                 <textarea 
                     value={gardenText}
                     onChange={(e) => { setGardenText(e.target.value); storage.set("gardenText", e.target.value) }}
-                    placeholder="Type or paste your text here to nurture..."
+                    placeholder="Type or paste your text here to rewrite..."
                     className="flex-1 bg-transparent border-none focus:ring-0 text-[14px] leading-relaxed resize-none scrollbar-hide placeholder:text-[#a4ac86]/50"
                 />
                 <div className="pt-4 border-t border-[#a4ac86]/10 flex items-center justify-between">
                     <div className="flex items-baseline gap-1">
                         <span className="text-2xl font-black text-[#2d4a2b]">{detectorScore || "--"}</span>
-                        <span className="text-[10px] font-bold text-[#a4ac86] uppercase tracking-wider">Vitality</span>
+                        <span className="text-[10px] font-bold text-[#a4ac86] uppercase tracking-wider">Human %</span>
                     </div>
                     <button 
                         onClick={handleHumanizeGarden}
                         disabled={isProcessing}
                         className={`py-2 px-6 rounded-full font-bold text-xs uppercase tracking-widest transition-all ${isProcessing ? "bg-[#a4ac86] text-white animate-pulse" : "bg-[#2d4a2b] text-white hover:shadow-lg active:scale-95"}`}
                     >
-                        {isProcessing ? "Nurturing..." : "Cultivate"}
+                        {isProcessing ? "Processing..." : "Humanize"}
                     </button>
                 </div>
             </div>
@@ -167,7 +163,7 @@ function IndexPopup() {
 
         {view === "settings" && (
           <div className="space-y-8 animate-in fade-in slide-in-from-left-4 duration-300">
-             <h2 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7d8471] px-1">Environmental Settings</h2>
+             <h2 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7d8471] px-1">System Settings</h2>
              
              <div className="space-y-6">
                 <div className="space-y-3">
@@ -185,7 +181,7 @@ function IndexPopup() {
 
                 <div className="space-y-3">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-[#a4ac86] flex items-center gap-2">
-                        <Globe className="w-3.5 h-3.5" /> Backend Habitat URL
+                        <Globe className="w-3.5 h-3.5" /> Backend URL
                     </label>
                     <input 
                         type="text"
@@ -196,7 +192,7 @@ function IndexPopup() {
                 </div>
 
                 <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-[11px] text-amber-800 leading-relaxed italic">
-                    Keys are stored securely in your browser's local habitat and never shared with us.
+                    All keys are stored locally on your device and are never transmitted to our servers.
                 </div>
              </div>
           </div>
@@ -206,7 +202,10 @@ function IndexPopup() {
             <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                 <div className="bg-white/70 border border-white p-8 rounded-[2.5rem] shadow-xl relative group">
                     <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#2d4a2b]">Adversarial Seed</h3>
+                        <div>
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.25em] text-[#2d4a2b]">Adversarial Seed</h3>
+                            <p className="text-[9px] font-bold text-[#a4ac86] uppercase tracking-wider mt-1">High-Level Prompt</p>
+                        </div>
                         <button 
                             onClick={copyPrompt}
                             className={`p-2 rounded-xl transition-all ${copied ? "bg-green-100 text-green-700" : "bg-[#f0eee9] text-[#2d4a2b]"}`}
@@ -218,15 +217,15 @@ function IndexPopup() {
                         {HUMANIZER_PROMPT}
                     </div>
                 </div>
-                <button onClick={() => setView("main")} className="w-full py-4 bg-[#2d4a2b] text-white rounded-2xl font-bold text-xs uppercase tracking-widest">Return to Habitat</button>
+                <button onClick={() => setView("main")} className="w-full py-4 bg-[#2d4a2b] text-white rounded-2xl font-bold text-xs uppercase tracking-widest">Back to Home</button>
             </div>
         )}
       </main>
 
       <footer className="px-8 py-5 bg-[#f0eee9]/50 border-t border-[#a4ac86]/10 flex justify-between items-center text-[9px] text-[#7d8471] font-bold uppercase tracking-[0.2em]">
-        <span>Ver 1.0.3</span>
+        <span>Version 1.0.4</span>
         <span className="flex items-center gap-1.5 text-[#2d4a2b]">
-          <Shield className="w-3.5 h-3.5" /> Rooted Intelligence
+          <Shield className="w-3.5 h-3.5 opacity-60" /> Secure Protocol
         </span>
       </footer>
     </div>

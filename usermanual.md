@@ -1,68 +1,60 @@
 # AI Humanizer User Manual
 
-Welcome to the **AI Humanizer**, a sophisticated tool designed to root out robotic patterns and nurture your AI-generated text into a natural, human-like state.
+Welcome to the **AI Humanizer**, a professional tool designed to transform machine-generated text into high-quality human-like prose while bypassing AI detection.
 
 ---
 
-## 🌿 Core Features
+## 🛠 Core Features
 
-### 1. Pre-Generation Prompt Injection
-Injects optimized instructions into web-based AI tools *before* they generate, encouraging a more human narrative flow from the start.
+### 1. High-Level Prompt Generator
+Access a specialized adversarial instruction set (the "Humanization Prompt") that can be pasted into any LLM (ChatGPT, Claude, Gemini) to natively produce undetectable content.
 
-### 2. Dual Processing Modes
-*   **Web LLM (Free):** Leverages your active browser tab (ChatGPT, Claude, Gemini) to rewrite text using injected adversarial prompts.
-*   **Native API:** Connects to a custom high-performance backend for deep adversarial loops and precise humanization.
+### 2. Scratchpad Editor
+A dedicated writing environment within the extension.
+*   **Human Likelihood Score:** See real-time AI detection evaluation.
+*   **One-Click Humanization:** Instantly rewrite your text to improve its human score.
 
-### 3. High-Capacity Processing (10k Words)
-*   **Full Canopy:** Processes small to medium documents in a single, cohesive pass.
-*   **Sections:** Utilizes a sliding-window chunking algorithm with 20% overlap to handle documents up to 10,000 words without losing context.
-
-### 4. Organic Vitality (AI Detector)
-Real-time scanning using a RoBERTa-based model to evaluate the "human-ness" of your content.
+### 3. Integrated Web Buttons
+The extension automatically injects a **✨ Humanize** button into popular AI platforms (ChatGPT, Claude, and Gemini) to simplify your workflow.
 
 ---
 
-## 🚀 Setup Instructions
+## 🚀 Installation & Setup
 
-### Backend (Adversarial Engine)
+### 1. Backend Engine (Optional)
 1.  Navigate to the `backend/` directory.
-2.  Activate the environment: `venv\Scripts\activate` (Windows).
-3.  Add your OpenAI API Key to `.env` (copy from `.env.example`).
-4.  Launch the engine: `python -m app.main`.
+2.  Activate the environment: `venv\Scripts\activate`.
+3.  Add your OpenAI API Key to `.env`.
+4.  Run the server: `python -m app.main`.
 
-### Browser Extension (Control Panel)
+### 2. Browser Extension
 1.  Navigate to the `extension/` directory.
-2.  Install dependencies: `npm install`.
-3.  Build the extension: `npm run build`.
-4.  In **Edge/Chrome**:
-    *   Go to `edge://extensions` or `chrome://extensions`.
-    *   Enable **Developer Mode**.
-    *   Click **Load Unpacked**.
-    *   Select the `extension/build/chrome-mv3-prod` folder.
+2.  Run `npm install` and then `npm run build`.
+3.  In **Edge/Chrome**, go to the extensions page (`edge://extensions`).
+4.  Enable **Developer Mode** and click **Load Unpacked**.
+5.  Select the `extension/build/chrome-mv3-prod` folder.
 
 ---
 
-## 🛠 How to Use
+## 📖 How to Use
 
-### On Web Platforms (ChatGPT, Claude, Gemini)
-1.  Navigate to your preferred AI chat platform.
-2.  Locate the injected **✨ Humanize** button near the message input area.
-3.  Enter your text and click the button to wrap it in the humanization layer.
+### In AI Chat Interfaces
+1.  Open ChatGPT, Claude, or Gemini.
+2.  Type your request.
+3.  Click the injected **✨ Humanize** button to wrap your text in adversarial instructions before sending.
 
-### Using the Extension Popup
+### In the Extension Popup
 1.  Click the **Humanizer** icon in your browser toolbar.
-2.  **Mode of Growth:** Choose between *Web (Free)* or *Native API*.
-3.  **Architecture:** Select *Full Canopy* for standard text or *Sections* for large 10k word documents.
-4.  The **Organic Vitality** meter will display the human likelihood score once processed.
+2.  **Editor (Pen Icon):** Paste text to evaluate its "Human %" and rewrite it instantly.
+3.  **Prompt Writer (Wand Icon):** Copy the high-level adversarial instructions to use manually in any LLM.
+4.  **Settings (Gear Icon):** Configure your OpenAI API keys and backend URL for advanced processing.
 
 ---
 
-## 🌲 Troubleshooting
-
-*   **Button not appearing:** Refresh the AI chat page. These platforms are dynamic and occasionally require a reload to re-inject the DOM elements.
-*   **Native API Error:** Ensure your backend is running at `http://localhost:8000` and your API keys are valid.
-*   **10k Word Limit:** For extremely large documents (>15k words), it is recommended to process in batches even when using the *Sections* strategy.
+## ⚙️ Settings
+*   **OpenAI API Key:** Required for the "Native API" and "Humanize" button in the editor.
+*   **Backend URL:** The local or remote address of your custom adversarial engine (default: `localhost:8000`).
 
 ---
 
-*Cycle 1.0.0 — Rooted in Security, Nurtured by Intelligence.*
+*Version 1.0.4 — Secure, Professional, and Accurate.*

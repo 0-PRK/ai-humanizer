@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Shield, Zap, Activity, Wand2, Copy, Check, ChevronRight, PenLine, Trash2, Monitor, ExternalLink, Radar } from "lucide-react"
+import { Shield, Zap, Activity, Wand2, Copy, Check, ChevronRight, PenLine, Trash2, Monitor, ExternalLink, Radar, Sparkles } from "lucide-react"
 import { HUMANIZER_PROMPT, GRAMMAR_CHECK_HUMANIZER_PROMPT } from "~core/prompts"
 import { Storage } from "@plasmohq/storage"
 import "~style.css"
@@ -23,7 +23,7 @@ const MODELS = [
 
 function IndexPopup() {
   const [view, setView] = useState("main") // main, workspace, prompter, scan
-  const [humanMode, setHumanMode] = useState("full")
+  const [humanMode, setHumanMode] = useState("grammar") // Default to Polish (Grammar Check)
   const [copied, setCopied] = useState(false)
   const [gardenText, setGardenText] = useState("")
   const [isProcessing, setIsProcessing] = useState(false)
@@ -62,29 +62,29 @@ function IndexPopup() {
     <div className="w-[380px] h-[580px] bg-white text-[#1a1a1a] font-sans antialiased overflow-hidden flex flex-col shadow-xl border border-gray-100">
       
       {/* Professional Header */}
-      <header className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white/80 backdrop-blur-md z-30">
+      <header className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white/90 backdrop-blur-md z-30 shrink-0">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView("main")}>
           <div className="bg-[#2d4a2b] w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-green-900/10 transition-transform active:scale-95">
             <span className="text-white font-black text-xl leading-none">H</span>
           </div>
           <div>
-            <h1 className="text-[15px] font-black tracking-tight uppercase leading-none">Humanizer</h1>
-            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1 block">Pro Standalone</span>
+            <h1 className="text-[14px] font-black tracking-tight uppercase leading-none">Humanizer</h1>
+            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1 block">AI Writing Assistant</span>
           </div>
         </div>
         <div className="flex items-center gap-1">
-            <button onClick={() => setView("workspace")} className={`p-2 rounded-lg transition-all ${view === "workspace" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Workspace"><PenLine className="w-4.5 h-4.5" /></button>
-            <button onClick={() => setView("prompter")} className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Prompts"><Wand2 className="w-4.5 h-4.5" /></button>
-            <button onClick={() => setView("scan")} className={`p-2 rounded-lg transition-all ${view === "scan" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Scan Center"><Radar className="w-4.5 h-4.5" /></button>
+            <button onClick={() => setView("workspace")} className={`p-2 rounded-lg transition-all ${view === "workspace" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Writing Workspace"><PenLine className="w-4 h-4" /></button>
+            <button onClick={() => setView("prompter")} className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Prompt Templates"><Wand2 className="w-4 h-4" /></button>
+            <button onClick={() => setView("scan")} className={`p-2 rounded-lg transition-all ${view === "scan" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="AI Scan Center"><Radar className="w-4 h-4" /></button>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col overflow-hidden bg-gray-50/30">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-gray-50/30 scrollbar-hide">
         {view === "main" && (
-          <div className="p-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 flex-1 flex flex-col justify-center">
-            <div className="text-center space-y-2 mb-4">
+          <div className="p-6 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="text-center space-y-2 py-4">
                 <h2 className="text-2xl font-black tracking-tight text-[#2d4a2b]">Stealth Protocol.</h2>
-                <p className="text-xs font-medium text-gray-400 leading-relaxed max-w-[240px] mx-auto italic">Refine AI content into professional humanized text instantly.</p>
+                <p className="text-[12px] font-medium text-gray-500 leading-relaxed px-4">Professional humanization for AI reports and drafts. Bypasses all major detectors.</p>
             </div>
             
             <div className="space-y-3">
@@ -92,8 +92,8 @@ function IndexPopup() {
                     <div className="flex items-center gap-4">
                         <div className="bg-gray-100 p-3 rounded-xl group-hover:bg-[#2d4a2b] group-hover:text-white transition-colors"><PenLine className="w-5 h-5" /></div>
                         <div className="text-left">
-                            <span className="block text-xs font-black uppercase tracking-widest">Workspace</span>
-                            <span className="text-[10px] text-gray-400 font-bold">Draft and Rewrite</span>
+                            <span className="block text-xs font-black uppercase tracking-widest text-[#2d4a2b]">Workspace</span>
+                            <span className="text-[10px] text-gray-400 font-bold">Edit, Humanize, and Polish</span>
                         </div>
                     </div>
                     <ChevronRight className="w-4 h-4 text-gray-300 group-hover:translate-x-1 transition-transform" />
@@ -103,53 +103,74 @@ function IndexPopup() {
                     <div className="flex items-center gap-4">
                         <div className="bg-gray-100 p-3 rounded-xl group-hover:bg-[#2d4a2b] group-hover:text-white transition-colors"><Wand2 className="w-5 h-5" /></div>
                         <div className="text-left">
-                            <span className="block text-xs font-black uppercase tracking-widest">Master Seeds</span>
-                            <span className="text-[10px] text-gray-400 font-bold">Advanced V3 Prompts</span>
+                            <span className="block text-xs font-black uppercase tracking-widest text-[#2d4a2b]">Expert Prompts</span>
+                            <span className="text-[10px] text-gray-400 font-bold">Advanced V3 Protocols</span>
                         </div>
                     </div>
                     <ChevronRight className="w-4 h-4 text-gray-300 group-hover:translate-x-1 transition-transform" />
                 </button>
             </div>
 
-            <div className="bg-[#2d4a2b] rounded-2xl p-5 text-white shadow-xl shadow-green-900/20">
+            {/* Quick Access Detectors on Home */}
+            <div className="space-y-3">
+                <div className="flex items-center gap-2 px-2 text-gray-400">
+                    <Radar className="w-3.5 h-3.5" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">Verification Terminals</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                    {DETECTORS.map(d => (
+                        <a key={d.name} href={d.url} target="_blank" className="bg-white border border-gray-100 p-3 rounded-xl flex items-center justify-between hover:bg-white hover:border-[#2d4a2b]/20 transition-all">
+                            <span className="text-[10px] font-bold text-gray-600">{d.name}</span>
+                            <ExternalLink className="w-3 h-3 text-gray-300" />
+                        </a>
+                    ))}
+                </div>
+            </div>
+
+            <div className="bg-[#2d4a2b] rounded-2xl p-5 text-white shadow-xl shadow-green-900/10">
                 <div className="flex items-center gap-2 mb-1.5 text-green-200">
                     <Monitor className="w-3.5 h-3.5" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Status</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Active Protection</span>
                 </div>
-                <p className="text-[11px] font-medium leading-relaxed opacity-90">Protocol active on all major LLMs. Click ✨ in the chat interface.</p>
+                <p className="text-[11px] font-medium leading-relaxed opacity-90">Seamlessly integrated into ChatGPT, Claude, and Gemini. Use the ✨ button to wrap any text instantly.</p>
             </div>
+            
+            {/* Safe bottom padding for scroll */}
+            <div className="h-4 shrink-0" />
           </div>
         )}
 
         {view === "workspace" && (
           <div className="h-full flex flex-col animate-in fade-in slide-in-from-right-4 duration-300">
-            <div className="px-6 py-4 flex items-center justify-between bg-white border-b border-gray-100">
+            <div className="px-6 py-3 flex items-center justify-between bg-white border-b border-gray-100 shrink-0">
                 <div className="flex p-1 bg-gray-100 rounded-xl">
-                    <button onClick={() => setHumanMode("full")} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${humanMode === "full" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Humanize</button>
-                    <button onClick={() => setHumanMode("grammar")} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${humanMode === "grammar" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Polish</button>
+                    <button onClick={() => { setHumanMode("grammar"); storage.set("humanMode", "grammar") }} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${humanMode === "grammar" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Polish</button>
+                    <button onClick={() => { setHumanMode("full"); storage.set("humanMode", "full") }} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${humanMode === "full" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Humanize</button>
                 </div>
-                <button onClick={() => setGardenText("")} className="p-2 text-gray-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => { setGardenText(""); storage.set("gardenText", "") }} className="p-2 text-gray-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
             </div>
             
-            <div className="flex-1 p-6 flex flex-col min-h-0 bg-white">
-                <textarea 
-                    value={gardenText}
-                    onChange={(e) => { setGardenText(e.target.value); storage.set("gardenText", e.target.value) }}
-                    placeholder="Enter text..."
-                    className="flex-1 bg-gray-50/50 border border-gray-100 rounded-2xl p-5 text-sm font-medium leading-relaxed resize-none focus:ring-1 focus:ring-[#2d4a2b]/20 focus:border-[#2d4a2b]/20 text-[#1a1a1a]"
-                />
+            <div className="flex-1 p-5 flex flex-col min-h-0 bg-white">
+                <div className="flex-1 flex flex-col min-h-0">
+                    <textarea 
+                        value={gardenText}
+                        onChange={(e) => { setGardenText(e.target.value); storage.set("gardenText", e.target.value) }}
+                        placeholder={humanMode === "grammar" ? "Paste draft for grammar and voice polish..." : "Paste AI text for stealth humanization..."}
+                        className="flex-1 bg-gray-50/30 border border-gray-100 rounded-2xl p-5 text-[14px] font-medium leading-relaxed resize-none focus:ring-1 focus:ring-[#2d4a2b]/20 focus:border-[#2d4a2b]/20 text-[#1a1a1a]"
+                    />
+                </div>
                 
-                <div className="mt-4 space-y-4">
+                <div className="mt-4 space-y-4 shrink-0">
                     <div className="flex items-center justify-between px-1">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Target</span>
-                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget}</span>
+                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Rewrite with</span>
+                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget} Engine</span>
                     </div>
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-1.5 overflow-x-auto scrollbar-hide py-1">
                         {MODELS.map(m => (
                             <button 
                                 key={m.id} 
                                 onClick={() => { setWebTarget(m.id); storage.set("webTarget", m.id) }} 
-                                className={`flex-1 py-2 rounded-lg text-[10px] font-black transition-all ${webTarget === m.id ? "bg-[#2d4a2b] text-white shadow-md" : "bg-gray-100 text-gray-400 hover:bg-gray-200"}`}
+                                className={`flex-1 min-w-[60px] py-2 rounded-lg text-[10px] font-black transition-all ${webTarget === m.id ? "bg-[#2d4a2b] text-white shadow-md" : "bg-gray-100 text-gray-400 hover:bg-gray-200"}`}
                             >
                                 {m.label}
                             </button>
@@ -170,11 +191,11 @@ function IndexPopup() {
 
         {view === "prompter" && (
             <div className="h-full p-6 space-y-5 animate-in slide-in-from-top-4 duration-300 flex flex-col">
-                <div className="px-1 flex items-center justify-between">
+                <div className="px-1 flex items-center justify-between shrink-0">
                     <h3 className="text-[11px] font-black uppercase tracking-widest text-[#2d4a2b]">Adversarial Seed</h3>
                     <div className="flex p-0.5 bg-gray-100 rounded-lg">
-                        <button onClick={() => setHumanMode("full")} className={`px-2 py-1 rounded-md text-[9px] font-black transition-all ${humanMode === "full" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Human</button>
                         <button onClick={() => setHumanMode("grammar")} className={`px-2 py-1 rounded-md text-[9px] font-black transition-all ${humanMode === "grammar" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Polish</button>
+                        <button onClick={() => setHumanMode("full")} className={`px-2 py-1 rounded-md text-[9px] font-black transition-all ${humanMode === "full" ? "bg-white text-[#2d4a2b] shadow-sm" : "text-gray-400"}`}>Human</button>
                     </div>
                 </div>
                 <div className="flex-1 bg-gray-50 border border-gray-100 rounded-2xl p-6 relative flex flex-col overflow-hidden">
@@ -190,32 +211,34 @@ function IndexPopup() {
                         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     </button>
                 </div>
-                <button onClick={() => setView("main")} className="w-full py-4 bg-gray-100 text-gray-500 rounded-xl font-black text-xs uppercase tracking-widest">Back</button>
+                <button onClick={() => setView("main")} className="w-full py-4 bg-gray-100 text-gray-500 rounded-xl font-black text-xs uppercase tracking-widest shrink-0">Back</button>
             </div>
         )}
 
         {view === "scan" && (
-            <div className="p-8 space-y-4 animate-in fade-in duration-300">
-                <div className="text-center mb-4">
+            <div className="p-8 space-y-4 animate-in fade-in duration-300 overflow-y-auto scrollbar-hide">
+                <div className="text-center mb-6">
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-[#2d4a2b]">Scan Center</h2>
+                    <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Cross-Platform Verification</p>
                 </div>
                 <div className="grid gap-2">
                     {DETECTORS.map(d => (
-                        <a key={d.name} href={d.url} target="_blank" className="bg-white border border-gray-100 p-4 rounded-xl flex items-center justify-between hover:border-[#2d4a2b]/30 hover:bg-gray-50 transition-all group">
+                        <a key={d.name} href={d.url} target="_blank" className="bg-white border border-gray-100 p-5 rounded-2xl flex items-center justify-between hover:border-[#2d4a2b]/30 hover:shadow-lg transition-all group">
                             <span className="text-[11px] font-black uppercase tracking-widest">{d.name}</span>
                             <ExternalLink className="w-4 h-4 text-gray-300 group-hover:text-[#2d4a2b]" />
                         </a>
                     ))}
                 </div>
-                <button onClick={() => setView("main")} className="w-full py-4 mt-4 bg-gray-100 text-gray-500 rounded-xl font-black text-xs uppercase tracking-widest">Back</button>
+                <button onClick={() => setView("main")} className="w-full py-4 mt-6 bg-gray-100 text-gray-500 rounded-xl font-black text-xs uppercase tracking-widest">Back</button>
+                <div className="h-4 shrink-0" />
             </div>
         )}
       </main>
 
-      <footer className="px-6 py-4 bg-white border-t border-gray-50 flex justify-between items-center text-[9px] text-gray-300 font-black uppercase tracking-widest">
-        <span>Build 1.4.0</span>
+      <footer className="px-6 py-4 bg-white border-t border-gray-50 flex justify-between items-center text-[9px] text-gray-300 font-black uppercase tracking-widest shrink-0">
+        <span>Build 1.4.1</span>
         <span className="flex items-center gap-1.5 text-gray-400">
-          <Shield className="w-3 h-3" /> Encrypted
+          <Shield className="w-3 h-3" /> Professional Suite
         </span>
       </footer>
     </div>

@@ -1,5 +1,4 @@
 import type { PlasmoCSConfig } from "plasmo"
-import { HUMANIZER_PROMPT } from "~core/prompts"
 import { Storage } from "@plasmohq/storage"
 
 const storage = new Storage()
@@ -34,35 +33,4 @@ const handleAutoPaste = async () => {
   }, 500)
 }
 
-const injectHumanizer = () => {
-  const target = document.querySelector('.input-area-container .right-actions') || document.querySelector('.wysiwyg-input-container')
-  if (!target || target.parentElement?.querySelector('.humanizer-root')) return
-
-  const root = document.createElement("div")
-  root.className = "humanizer-root"
-  root.style.cssText = "display: inline-flex; margin-right: 8px;"
-  const shadow = root.attachShadow({ mode: "open" })
-  const btn = document.createElement("button")
-  btn.innerHTML = `✨ Humanize`
-  btn.style.cssText = `background: #1a73e8; color: white; border: none; padding: 6px 12px; border-radius: 20px; font-family: sans-serif; font-size: 11px; font-weight: bold; cursor: pointer;`
-  
-  btn.onclick = (e) => {
-    e.preventDefault()
-    const input = document.querySelector('div[role="textbox"]') as HTMLElement
-    if (input) {
-      const text = input.innerText
-      const humanized = `${HUMANIZER_PROMPT}\n\nTEXT:\n${text}`
-      input.focus()
-      document.execCommand("selectAll", false, null)
-      document.execCommand("insertText", false, humanized)
-      input.dispatchEvent(new Event("input", { bubbles: true }))
-    }
-  }
-  shadow.appendChild(btn)
-  target.prepend(root)
-}
-
-const observer = new MutationObserver(() => injectHumanizer())
-observer.observe(document.body, { childList: true, subtree: true })
-injectHumanizer()
 handleAutoPaste()

@@ -122,12 +122,12 @@ function IndexPopup() {
                 </button>
             </div>
 
-            <div className="bg-[#2d4a2b] rounded-2xl p-5 text-white shadow-xl shadow-green-900/20">
-                <div className="flex items-center gap-2 mb-1.5 text-green-200">
+            <div className="bg-gray-100 rounded-2xl p-5 border border-gray-200">
+                <div className="flex items-center gap-2 mb-1.5 text-gray-400">
                     <Monitor className="w-3.5 h-3.5" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Active Defense</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Usage</span>
                 </div>
-                <p className="text-[11px] font-medium leading-relaxed opacity-90">Seamlessly integrated into ChatGPT, Claude, and Gemini. Click the ✨ button in chat to wrap instantly.</p>
+                <p className="text-[11px] font-medium leading-relaxed text-gray-500">Workspace supports automatic routing to ChatGPT, DeepSeek, Claude, and Gemini for seamless rewriting.</p>
             </div>
             
             <div className="h-4 shrink-0" />
@@ -157,7 +157,7 @@ function IndexPopup() {
                 <div className="mt-4 space-y-4 shrink-0">
                     <div className="flex items-center justify-between px-1">
                         <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Rewrite Engine</span>
-                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget} Habitat</span>
+                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget} Engine</span>
                     </div>
                     <div className="flex gap-1.5 overflow-x-auto scrollbar-hide py-1">
                         {MODELS.map(m => (
@@ -233,9 +233,9 @@ function IndexPopup() {
       </main>
 
       <footer className="px-6 py-4 bg-white border-t border-gray-50 flex justify-between items-center text-[9px] text-gray-300 font-black uppercase tracking-widest shrink-0">
-        <span>Build 1.4.5</span>
+        <span>Build 1.5.0</span>
         <span className="flex items-center gap-1.5 text-gray-400">
-          <Shield className="w-3 h-3" /> Secure Protocol
+          <Shield className="w-3 h-3" /> Professional Suite
         </span>
       </footer>
     </div>

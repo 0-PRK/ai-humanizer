@@ -43,7 +43,7 @@ function IndexPopup() {
     if (webTarget === "claude") url = "https://claude.ai/new"
     if (webTarget === "deepseek") url = "https://chat.deepseek.com/"
     if (webTarget === "gemini") url = "https://gemini.google.com/app"
-    if (webTarget === "kimi") url = "https://kimi.moonshot.cn/"
+    if (webTarget === "kimi") url = "https://www.kimi.com/"
     
     window.open(url, "_blank")
     setIsProcessing(false)

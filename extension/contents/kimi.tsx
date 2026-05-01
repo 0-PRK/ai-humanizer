@@ -5,7 +5,11 @@ import { Storage } from "@plasmohq/storage"
 const storage = new Storage()
 
 export const config: PlasmoCSConfig = {
-  matches: ["https://kimi.moonshot.cn/*"],
+  matches: [
+    "https://kimi.moonshot.cn/*",
+    "https://www.kimi.com/*",
+    "https://kimi.ai/*"
+  ],
   all_frames: true
 }
 
@@ -15,12 +19,20 @@ const handleAutoPaste = async () => {
   await storage.remove("pendingAction")
 
   const attemptPaste = () => {
-    const input = document.querySelector('div[contenteditable="true"]') as HTMLElement
+    // Try multiple common selectors for Kimi's input area
+    const input = document.querySelector('div[contenteditable="true"]') || 
+                  document.querySelector('textarea') ||
+                  document.querySelector('.m-input-area')
+                  
     if (input) {
         input.focus()
         const fullPrompt = `${data.prompt}\n\nTEXT:\n${data.text}`
-        document.execCommand("selectAll", false, null)
-        document.execCommand("insertText", false, fullPrompt)
+        if (input instanceof HTMLTextAreaElement) {
+            input.value = fullPrompt
+        } else {
+            document.execCommand("selectAll", false, null)
+            document.execCommand("insertText", false, fullPrompt)
+        }
         input.dispatchEvent(new Event("input", { bubbles: true }))
         return true
     }
@@ -35,7 +47,11 @@ const handleAutoPaste = async () => {
 }
 
 const injectHumanizer = () => {
-  const target = document.querySelector('.m-input-area') || document.querySelector('div[contenteditable="true"]')?.parentElement
+  // Target the area where the send/upload buttons are
+  const target = document.querySelector('.m-input-area') || 
+                 document.querySelector('.chat-input-container') ||
+                 document.querySelector('div[contenteditable="true"]')?.parentElement
+                 
   if (!target || target.parentElement?.querySelector('.humanizer-root')) return
 
   const root = document.createElement("div")
@@ -48,13 +64,12 @@ const injectHumanizer = () => {
   
   btn.onclick = (e) => {
     e.preventDefault()
-    const input = document.querySelector('div[contenteditable="true"]') as HTMLElement
+    const input = (document.querySelector('div[contenteditable="true"]') || document.querySelector('textarea')) as HTMLElement
     if (input) {
-      const text = input.innerText
+      const text = input instanceof HTMLTextAreaElement ? input.value : input.innerText
       const humanized = `${HUMANIZER_PROMPT}\n\nTEXT:\n${text}`
-      input.focus()
-      document.execCommand("selectAll", false, null)
-      document.execCommand("insertText", false, humanized)
+      if (input instanceof HTMLTextAreaElement) { input.value = humanized } 
+      else { input.focus(); document.execCommand("selectAll", false, null); document.execCommand("insertText", false, humanized); }
       input.dispatchEvent(new Event("input", { bubbles: true }))
     }
   }

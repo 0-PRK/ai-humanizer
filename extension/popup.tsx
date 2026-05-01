@@ -22,7 +22,7 @@ const MODELS = [
 ]
 
 function IndexPopup() {
-  const [view, setView] = useState("main") // main, workspace, prompter, scan
+  const [view, setView] = useState("main") 
   const [humanMode, setHumanMode] = useState("grammar") 
   const [copied, setCopied] = useState(false)
   const [gardenText, setGardenText] = useState("")
@@ -65,7 +65,7 @@ function IndexPopup() {
       <header className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white/90 backdrop-blur-md z-30 shrink-0">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView("main")}>
           <div className="bg-[#2d4a2b] w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-green-900/10 transition-transform active:scale-95">
-            <span className="text-white font-black text-xl leading-none">H</span>
+            <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
             <h1 className="text-[14px] font-black tracking-tight uppercase leading-none">Humanizer</h1>
@@ -73,9 +73,9 @@ function IndexPopup() {
           </div>
         </div>
         <div className="flex items-center gap-1">
-            <button onClick={() => setView("workspace")} className={`p-2 rounded-lg transition-all ${view === "workspace" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Writing Workspace"><PenLine className="w-4 h-4" /></button>
-            <button onClick={() => setView("prompter")} className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Master Protocols"><Wand2 className="w-4 h-4" /></button>
-            <button onClick={() => setView("scan")} className={`p-2 rounded-lg transition-all ${view === "scan" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="AI Scan Center"><Radar className="w-4 h-4" /></button>
+            <button onClick={() => setView("workspace")} className={`p-2 rounded-lg transition-all ${view === "workspace" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Writing Workspace"><PenLine className="w-4.5 h-4.5" /></button>
+            <button onClick={() => setView("prompter")} className={`p-2 rounded-lg transition-all ${view === "prompter" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="Master Protocols"><Wand2 className="w-4.5 h-4.5" /></button>
+            <button onClick={() => setView("scan")} className={`p-2 rounded-lg transition-all ${view === "scan" ? "bg-[#2d4a2b] text-white" : "text-gray-400 hover:bg-gray-100"}`} title="AI Scan Center"><Radar className="w-4.5 h-4.5" /></button>
         </div>
       </header>
 
@@ -157,7 +157,7 @@ function IndexPopup() {
                 <div className="mt-4 space-y-4 shrink-0">
                     <div className="flex items-center justify-between px-1">
                         <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Rewrite Engine</span>
-                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget} Engine</span>
+                        <span className="text-[9px] font-bold text-[#2d4a2b] bg-green-50 px-2 py-0.5 rounded capitalize">{webTarget} Habitat</span>
                     </div>
                     <div className="flex gap-1.5 overflow-x-auto scrollbar-hide py-1">
                         {MODELS.map(m => (
@@ -235,7 +235,7 @@ function IndexPopup() {
       <footer className="px-6 py-4 bg-white border-t border-gray-50 flex justify-between items-center text-[9px] text-gray-300 font-black uppercase tracking-widest shrink-0">
         <span>Build 1.5.0</span>
         <span className="flex items-center gap-1.5 text-gray-400">
-          <Shield className="w-3 h-3" /> Professional Suite
+          <Shield className="w-3.5 h-3.5 opacity-60" /> Professional Suite
         </span>
       </footer>
     </div>

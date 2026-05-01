@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Shield, Settings, Zap, Leaf, Activity, Wand2, Copy, Check, ChevronRight, PenLine, Trash2, Key, Globe, FileCheck } from "lucide-react"
+import { Shield, Settings, Zap, Leaf, Activity, Wand2, Copy, Check, ChevronRight, PenLine, Trash2, Key, Globe, LayoutGrid, Monitor } from "lucide-react"
 import { HUMANIZER_PROMPT, GRAMMAR_CHECK_HUMANIZER_PROMPT } from "~core/prompts"
 import { Storage } from "@plasmohq/storage"
 import "~style.css"
@@ -8,9 +8,9 @@ const storage = new Storage()
 
 function IndexPopup() {
   const [view, setView] = useState("main")
-  const [mode, setMode] = useState("web")
+  const [mode, setMode] = useState("web") // "web" or "native"
   const [strategy, setStrategy] = useState("single")
-  const [humanMode, setHumanMode] = useState("full") // "full" (Humanize) or "grammar" (Grammar Check)
+  const [humanMode, setHumanMode] = useState("full") // "full" or "grammar"
   const [detectorScore, setDetectorScore] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   
@@ -20,6 +20,7 @@ function IndexPopup() {
   
   const [apiKey, setApiKey] = useState("")
   const [backendUrl, setBackendUrl] = useState("http://localhost:8000")
+  const [webTarget, setWebTarget] = useState("chatgpt") // "chatgpt", "claude", "deepseek", "gemini"
 
   useEffect(() => {
     storage.get("mode").then((v) => v && setMode(v))
@@ -27,15 +28,15 @@ function IndexPopup() {
     storage.get("gardenText").then((v) => v && setGardenText(v))
     storage.get("apiKey").then((v) => v && setApiKey(v))
     storage.get("backendUrl").then((v) => v && setBackendUrl(v))
+    storage.get("webTarget").then((v) => v && setWebTarget(v))
   }, [])
 
   const saveSetting = (key: string, value: string) => {
     storage.set(key, value)
   }
 
-  // Real Backend Calls
   const runDetection = async (text: string) => {
-    if (!text.trim()) return
+    if (!text.trim() || mode === "web") return 
     setError(null)
     try {
         const response = await fetch(`${backendUrl}/detect`, {
@@ -47,7 +48,7 @@ function IndexPopup() {
         const data = await response.json()
         setDetectorScore(data.human_score)
     } catch (e) {
-        setError("Failed to connect to AI Detector. Start the backend.")
+        setError("AI Detector requires a running backend.")
     }
   }
 
@@ -56,6 +57,28 @@ function IndexPopup() {
     setIsProcessing(true)
     setError(null)
     
+    const chosenPrompt = humanMode === "grammar" ? GRAMMAR_CHECK_HUMANIZER_PROMPT : HUMANIZER_PROMPT
+    
+    if (mode === "web") {
+        const fullInstruction = `${chosenPrompt}\n\nTEXT TO REWRITE:\n${gardenText}`
+        try {
+            await navigator.clipboard.writeText(fullInstruction)
+            await storage.set("pendingWebPrompt", fullInstruction)
+            
+            let url = "https://chatgpt.com/"
+            if (webTarget === "claude") url = "https://claude.ai/new"
+            if (webTarget === "deepseek") url = "https://chat.deepseek.com/"
+            if (webTarget === "gemini") url = "https://gemini.google.com/app"
+            
+            window.open(url, "_blank")
+        } catch (e) {
+            setError("Failed to copy to clipboard.")
+        } finally {
+            setIsProcessing(false)
+        }
+        return
+    }
+
     try {
         const response = await fetch(`${backendUrl}/humanize`, {
             method: "POST",
@@ -63,16 +86,19 @@ function IndexPopup() {
             body: JSON.stringify({ 
                 text: gardenText,
                 strategy: strategy,
-                custom_prompt: humanMode === "grammar" ? GRAMMAR_CHECK_HUMANIZER_PROMPT : HUMANIZER_PROMPT,
-                api_key: apiKey // Pass the API key set in Settings
+                custom_prompt: chosenPrompt,
+                api_key: apiKey
             })
         })
-        if (!response.ok) throw new Error("Humanizer Engine Error")
+        if (!response.ok) {
+            const data = await response.json()
+            throw new Error(data.detail || "Humanizer Engine Error")
+        }
         const data = await response.json()
         setGardenText(data.humanized_text)
         setDetectorScore(data.scores.human_score)
-    } catch (e) {
-        setError("Humanization failed. Check API Key and Backend.")
+    } catch (e: any) {
+        setError(e.message || "Humanization failed.")
     } finally {
         setIsProcessing(false)
     }
@@ -86,7 +112,7 @@ function IndexPopup() {
   }
 
   return (
-    <div className="w-[400px] min-h-[580px] bg-[#faf9f6] text-[#2d4a2b] font-sans antialiased overflow-hidden flex flex-col shadow-2xl border border-[#a4ac86]/20 relative">
+    <div className="w-[400px] min-h-[600px] bg-[#faf9f6] text-[#2d4a2b] font-sans antialiased overflow-hidden flex flex-col shadow-2xl border border-[#a4ac86]/20 relative">
       <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#a4ac86]/20 rounded-full blur-[80px] pointer-events-none" />
       <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#2d4a2b]/10 rounded-full blur-[80px] pointer-events-none" />
 
@@ -97,10 +123,8 @@ function IndexPopup() {
             <Leaf className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#2d4a2b] uppercase" style={{ fontFamily: 'serif' }}>
-              Humanizer
-            </h1>
-            <span className="text-[9px] font-bold text-[#7d8471] uppercase tracking-[0.2em]">SOTA AI Defense</span>
+            <h1 className="text-xl font-bold tracking-tight text-[#2d4a2b] uppercase" style={{ fontFamily: 'serif' }}>Humanizer</h1>
+            <span className="text-[9px] font-bold text-[#7d8471] uppercase tracking-[0.2em]">Free Web Access</span>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
@@ -119,10 +143,8 @@ function IndexPopup() {
 
         {view === "main" && (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <section className="space-y-4 text-center px-4">
-                <p className="text-sm font-medium text-[#7d8471] leading-relaxed">
-                    Protect your writing from AI detectors. Rewrite AI content or polish human drafts without losing your voice.
-                </p>
+            <section className="space-y-4 text-center px-4 text-[#7d8471]">
+                <p className="text-sm font-medium leading-relaxed italic">"Nurture your machine-generated text into human-grade prose for free."</p>
             </section>
             
             <div className="space-y-4">
@@ -131,7 +153,7 @@ function IndexPopup() {
                         <PenLine className="w-8 h-8 text-[#2d4a2b]" />
                         <div className="text-left">
                             <span className="block text-xs font-black uppercase tracking-widest">Humanize Workspace</span>
-                            <span className="text-[10px] text-[#7d8471] font-medium">Type, scan, and rewrite in real-time</span>
+                            <span className="text-[10px] text-[#7d8471] font-medium uppercase tracking-tighter">Free Web Routing Active</span>
                         </div>
                     </div>
                     <ChevronRight className="w-5 h-5 text-[#a4ac86]" />
@@ -142,7 +164,7 @@ function IndexPopup() {
                         <Wand2 className="w-8 h-8 text-[#2d4a2b]" />
                         <div className="text-left">
                             <span className="block text-xs font-black uppercase tracking-widest">Adversarial Seeds</span>
-                            <span className="text-[10px] text-[#7d8471] font-medium">Copy high-level prompts for any LLM</span>
+                            <span className="text-[10px] text-[#7d8471] font-medium uppercase tracking-tighter">Copy SOTA Prompt V2.0</span>
                         </div>
                     </div>
                     <ChevronRight className="w-5 h-5 text-[#a4ac86]" />
@@ -151,12 +173,10 @@ function IndexPopup() {
 
             <section className="bg-[#2d4a2b] rounded-3xl p-6 text-white shadow-xl shadow-[#2d4a2b]/20">
                 <div className="flex items-center gap-2 mb-2">
-                    <Activity className="w-4 h-4 text-[#a4ac86]" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#faf9f6]">System Status</span>
+                    <Monitor className="w-4 h-4 text-[#a4ac86]" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#faf9f6]">Web LLM Hub</span>
                 </div>
-                <p className="text-xs opacity-90 leading-relaxed">
-                    Extension is active on **ChatGPT**, **Claude**, and **Gemini**. Use the injected button in the chat interface.
-                </p>
+                <p className="text-xs opacity-90 leading-relaxed">Workspace now supports direct routing to **DeepSeek**, **Claude**, and **ChatGPT** (with auto-paste).</p>
             </section>
           </div>
         )}
@@ -166,7 +186,7 @@ function IndexPopup() {
             <div className="flex items-center justify-between px-1">
                 <div className="flex p-0.5 bg-[#f0eee9] rounded-lg">
                     <button onClick={() => setHumanMode("full")} className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all ${humanMode === "full" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>Humanize</button>
-                    <button onClick={() => setHumanMode("grammar")} className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all ${humanMode === "grammar" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>Polished Draft</button>
+                    <button onClick={() => setHumanMode("grammar")} className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all ${humanMode === "grammar" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>Polish</button>
                 </div>
                 <button onClick={() => { setGardenText(""); storage.set("gardenText", ""); setDetectorScore(null) }} className="text-[#7d8471] hover:text-red-600 transition-colors"><Trash2 className="w-4 h-4" /></button>
             </div>
@@ -176,12 +196,24 @@ function IndexPopup() {
                     value={gardenText}
                     onChange={(e) => { setGardenText(e.target.value); storage.set("gardenText", e.target.value) }}
                     onBlur={() => runDetection(gardenText)}
-                    placeholder={humanMode === "grammar" ? "Paste human draft for grammar check..." : "Paste AI text to humanize..."}
+                    placeholder="Paste text to process..."
                     className="flex-1 bg-transparent border-none focus:ring-0 text-[14px] leading-relaxed resize-none scrollbar-hide placeholder:text-[#a4ac86]/50"
                 />
+                
+                {mode === "web" && (
+                    <div className="mb-4 space-y-3 p-4 bg-[#f0eee9]/40 rounded-2xl border border-[#a4ac86]/10">
+                        <label className="text-[9px] font-black uppercase tracking-[0.3em] text-[#7d8471] block px-1">Target Habitat</label>
+                        <div className="grid grid-cols-4 gap-1">
+                            {["chatgpt", "claude", "deepseek", "gemini"].map(t => (
+                                <button key={t} onClick={() => { setWebTarget(t); saveSetting("webTarget", t) }} className={`py-1.5 rounded-lg text-[10px] font-bold capitalize transition-all ${webTarget === t ? "bg-[#2d4a2b] text-white" : "bg-white/40 text-[#7d8471] hover:bg-white/80"}`}>{t}</button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 <div className="pt-4 border-t border-[#a4ac86]/10 flex items-center justify-between">
                     <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-[#a4ac86] uppercase tracking-[0.2em] mb-1">Human Vitality</span>
+                        <span className="text-[9px] font-bold text-[#a4ac86] uppercase tracking-[0.2em] mb-1">Human %</span>
                         <div className="flex items-baseline gap-1">
                             <span className={`text-2xl font-black ${detectorScore !== null ? (detectorScore > 80 ? "text-green-600" : (detectorScore > 50 ? "text-amber-500" : "text-red-500")) : "text-[#2d4a2b]"}`}>{detectorScore !== null ? `${detectorScore}%` : "--"}</span>
                         </div>
@@ -189,14 +221,14 @@ function IndexPopup() {
                     <button 
                         onClick={handleHumanizeGarden}
                         disabled={isProcessing}
-                        className={`py-2 px-8 rounded-full font-bold text-xs uppercase tracking-widest transition-all ${isProcessing ? "bg-[#a4ac86] text-white animate-pulse" : "bg-[#2d4a2b] text-white hover:shadow-lg active:scale-95"}`}
+                        className={`py-3 px-8 rounded-full font-bold text-xs uppercase tracking-widest transition-all ${isProcessing ? "bg-[#a4ac86] text-white animate-pulse" : "bg-[#2d4a2b] text-white hover:shadow-lg active:scale-95"}`}
                     >
-                        {isProcessing ? "Processing..." : (humanMode === "grammar" ? "Polish" : "Humanize")}
+                        {isProcessing ? "Opening..." : "Cultivate"}
                     </button>
                 </div>
             </div>
             <p className="text-[10px] text-[#7d8471] text-center italic px-4">
-                {humanMode === "grammar" ? "Corrects grammar while keeping your unique human voice intact." : "Aggressively rewrites text to bypass SOTA AI detectors."}
+                {mode === "web" ? `Copies prompt and opens ${webTarget.toUpperCase()} for free humanization.` : "Uses backend adversarial loop (API Key Required)."}
             </p>
           </div>
         )}
@@ -207,15 +239,20 @@ function IndexPopup() {
              
              <div className="space-y-6">
                 <div className="space-y-3">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#a4ac86] flex items-center gap-2 px-1"><Key className="w-3.5 h-3.5" /> OpenAI API Key</label>
-                    <input type="password" value={apiKey} onChange={(e) => { setApiKey(e.target.value); saveSetting("apiKey", e.target.value) }} placeholder="sk-..." className="w-full bg-[#f0eee9] border-none rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#2d4a2b]" />
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#a4ac86] flex items-center gap-2 px-1"><Zap className="w-3.5 h-3.5" /> LLM Engine Mode</label>
+                    <div className="flex p-1 bg-[#f0eee9] rounded-2xl">
+                        {["web", "native"].map(m => (
+                            <button key={m} onClick={() => { setMode(m); saveSetting("mode", m) }} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${mode === m ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>{m === "web" ? "Free Web LLMs" : "Paid Native API"}</button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="space-y-3">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#a4ac86] flex items-center gap-2 px-1"><Globe className="w-3.5 h-3.5" /> Backend Protocol URL</label>
-                    <input type="text" value={backendUrl} onChange={(e) => { setBackendUrl(e.target.value); saveSetting("backendUrl", e.target.value) }} className="w-full bg-[#f0eee9] border-none rounded-2xl px-5 py-3 text-sm focus:ring-2 focus:ring-[#2d4a2b]" />
+                <div className="space-y-3 opacity-60 pointer-events-none group-hover:opacity-100 transition-opacity">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#a4ac86] flex items-center gap-2 px-1"><Key className="w-3.5 h-3.5" /> OpenAI API Key (Native Only)</label>
+                    <input type="password" value={apiKey} onChange={(e) => { setApiKey(e.target.value); saveSetting("apiKey", e.target.value) }} placeholder="sk-..." className="w-full bg-[#f0eee9] border-none rounded-2xl px-5 py-3 text-sm" />
                 </div>
-                <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-[10px] text-amber-800 leading-relaxed text-center">Settings are localized to this device. No data is stored externally.</div>
+
+                <div className="p-4 bg-white/40 border border-[#a4ac86]/10 rounded-2xl text-[10px] text-[#7d8471] leading-relaxed text-center italic">"Free Web Mode" takes advantage of free access on ChatGPT, DeepSeek, and Claude without requiring any keys.</div>
              </div>
           </div>
         )}
@@ -223,7 +260,7 @@ function IndexPopup() {
         {view === "prompter" && (
             <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                 <div className="bg-white/70 border border-white p-8 rounded-[2.5rem] shadow-xl relative group">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between mb-6">
                         <div className="flex p-0.5 bg-[#f0eee9] rounded-lg">
                             <button onClick={() => setHumanMode("full")} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all ${humanMode === "full" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>Humanizer</button>
                             <button onClick={() => setHumanMode("grammar")} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all ${humanMode === "grammar" ? "bg-[#2d4a2b] text-white" : "text-[#7d8471]"}`}>Grammar</button>
@@ -242,9 +279,9 @@ function IndexPopup() {
       </main>
 
       <footer className="px-8 py-5 bg-[#f0eee9]/50 border-t border-[#a4ac86]/10 flex justify-between items-center text-[9px] text-[#7d8471] font-bold uppercase tracking-[0.2em]">
-        <span>Build 1.0.5</span>
+        <span>Build 1.0.6</span>
         <span className="flex items-center gap-1.5 text-[#2d4a2b]">
-          <Shield className="w-3.5 h-3.5 opacity-60" /> Secure Root
+          <Shield className="w-3.5 h-3.5 opacity-60" /> Secure Protocol
         </span>
       </footer>
     </div>
